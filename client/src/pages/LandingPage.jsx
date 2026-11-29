@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import assets from '../assets/assets'
 import { ThreeAnimation } from '../components/ThreeAnimation'
 
+
 const LandingPage = () => {
   const navigate = useNavigate()
 
@@ -331,13 +332,13 @@ const LandingPage = () => {
                 <a href="mailto:adityavermatech80@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ adityavermatech80@gmail.com</a>
                 <a href="https://www.linkedin.com/in/aditya-verma-2a3915289/" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
-              <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
-                <img src="" alt="Apeksha Singh" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
+                <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
+                <img src="https://i.ibb.co/WWhFJtq0/apeksha-jpg.jpg" alt="Apeksha Singh" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500 object-cover" />
                 <h3 className="text-xl font-semibold">Apeksha Singh</h3>
                 <p className="text-purple-300">Founder & Developer</p>
                 <p className="text-gray-300 text-sm mt-2">Tech visionary turning bold ideas into scalable products</p>
-                <a href="mailto:shivanshmittalsde@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ </a>
-                <a href=" " className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
+                <a href="mailto:apekshasingh2254@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ apekshasingh2254@gmail.com</a>
+                <a href="https://www.linkedin.com/in/apeksha-singh-ba108731b/" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
               <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
                 <img src="" alt="Khushboo" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
