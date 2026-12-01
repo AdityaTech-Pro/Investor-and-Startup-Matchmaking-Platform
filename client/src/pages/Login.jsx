@@ -1,72 +1,124 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
-import axios from 'axios';
+import { getDefaultRouteForUser, useAuth } from '../context/authContextValue';
+
+const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  '234645810155-l657kinkpo3nv1hq21v8ug3120fl968d.apps.googleusercontent.com';
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const { login, googleLogin, updateRole } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [googleLoaded, setGoogleLoaded] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [googleUser, setGoogleUser] = useState(null);
   const [selectedRole, setSelectedRole] = useState('');
 
-  // Hardcoded Google Client ID
-  const GOOGLE_CLIENT_ID = '234645810155-l657kinkpo3nv1hq21v8ug3120fl968d.apps.googleusercontent.com';
+  const navigateAfterAuth = useCallback(
+    (user) => {
+      navigate(getDefaultRouteForUser(user));
+    },
+    [navigate]
+  );
+
+  const handleGoogleResponse = useCallback(
+    async (response) => {
+      setIsLoading(true);
+      setError('');
+
+      try {
+        const authResponse = await googleLogin(response.credential);
+        const user = authResponse.user;
+
+        if (!user.role || user.role === 'user') {
+          setGoogleUser(user);
+          setShowRoleModal(true);
+        } else {
+          navigateAfterAuth(user);
+        }
+      } catch (err) {
+        setError(
+          err.response?.data?.message || 'Google authentication failed. Please try again.'
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [googleLogin, navigateAfterAuth]
+  );
 
   useEffect(() => {
-    // Load Google SDK
+    let cancelled = false;
+
+    const initializeGoogleSignIn = () => {
+      if (cancelled) return;
+
+      if (!window.google?.accounts?.id) {
+        setTimeout(initializeGoogleSignIn, 100);
+        return;
+      }
+
+      const container = document.getElementById('googleSignInContainer');
+      if (!container) {
+        setTimeout(initializeGoogleSignIn, 100);
+        return;
+      }
+
+      try {
+        container.innerHTML = '';
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleResponse,
+        });
+
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'rectangular',
+          width: container.offsetWidth || 350,
+        });
+      } catch (err) {
+        console.error('Google Sign-In initialization error:', err);
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initializeGoogleSignIn();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (existingScript) {
+      initializeGoogleSignIn();
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.onload = () => {
-      setGoogleLoaded(true);
-      initializeGoogleSignIn();
-    };
+    script.onload = initializeGoogleSignIn;
     document.body.appendChild(script);
 
     return () => {
-      document.body.removeChild(script);
+      cancelled = true;
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
-  }, []);
-
-  const initializeGoogleSignIn = () => {
-    if (!window.google) {
-      setTimeout(initializeGoogleSignIn, 100);
-      return;
-    }
-
-    const container = document.getElementById('googleSignInContainer');
-    if (!container) {
-      setTimeout(initializeGoogleSignIn, 100);
-      return;
-    }
-
-    try {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse
-      });
-      
-      window.google.accounts.id.renderButton(
-        container,
-        { 
-          theme: 'outline', 
-          size: 'large',
-          text: 'signin_with',
-          shape: 'rectangular',
-          width: '100%'
-        }
-      );
-    } catch (err) {
-      console.error('Google Sign-In initialization error:', err);
-    }
-  };
+  }, [handleGoogleResponse]);
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -74,58 +126,25 @@ const LoginPage = () => {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/login', {
-        email,
-        password
-      });
+      const response = await login({ email, password });
+      const user = response.user;
 
-      const user = response.data;
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      
-      if (!user.hasFilledForm) {
-        navigate(user.role === 'startup' ? '/startup-form' : '/investor-form');
+      if (!user.role || user.role === 'user') {
+        setGoogleUser(user);
+        setShowRoleModal(true);
       } else {
-        navigate(user.role === 'startup' ? '/startup-dashboard' : '/investor-dashboard');
+        navigateAfterAuth(user);
       }
     } catch (err) {
       if (err.response) {
         if (err.response.status === 401) {
-          setError('Invalid email or password!');
+          setError(err.response.data?.message || 'Invalid email or password!');
         } else {
-          setError('Login failed. Please try again.');
+          setError(err.response.data?.message || 'Login failed. Please try again.');
         }
       } else {
         setError('Network error. Please check your connection.');
       }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGoogleResponse = async (response) => {
-    setIsLoading(true);
-    setError('');
-
-    try {
-      const authResponse = await axios.post('http://localhost:5000/api/google-auth', {
-        token: response.credential
-      });
-
-      const user = authResponse.data;
-      // If user is new or has default role, show role modal
-      if (!user.hasFilledForm && (!user.role || user.role === 'investor')) {
-        setGoogleUser(user);
-        setShowRoleModal(true);
-      } else {
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        if (!user.hasFilledForm) {
-          navigate(user.role === 'startup' ? '/startup-form' : '/investor-form');
-        } else {
-          navigate(user.role === 'startup' ? '/startup-dashboard' : '/investor-dashboard');
-        }
-      }
-    } catch (err) {
-      setError('Google authentication failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -137,20 +156,12 @@ const LoginPage = () => {
     setIsLoading(true);
     setError('');
     try {
-      const updateResponse = await axios.post('http://localhost:5000/api/update-role', {
-        email: googleUser.email,
-        role: selectedRole
-      });
-      const updatedUser = updateResponse.data;
-      localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+      const updateResponse = await updateRole(selectedRole);
+      const updatedUser = updateResponse.user;
       setShowRoleModal(false);
-      if (!updatedUser.hasFilledForm) {
-        navigate(updatedUser.role === 'startup' ? '/startup-form' : '/investor-form');
-      } else {
-        navigate(updatedUser.role === 'startup' ? '/startup-dashboard' : '/investor-dashboard');
-      }
+      navigateAfterAuth(updatedUser);
     } catch (err) {
-      setError('Failed to update role. Please try again.');
+      setError(err.response?.data?.message || 'Failed to update role. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -244,7 +255,7 @@ const LoginPage = () => {
         </div>
 
         {/* Google Sign-In Button */}
-        <div id="googleSignInContainer" className="w-full"></div>
+        <div id="googleSignInContainer" className="w-full mb-4"></div>
 
         <div className='text-sm text-center text-gray-600'>
           Don't have an account?{' '}

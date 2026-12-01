@@ -1,12 +1,14 @@
 import Routing from './Routing'
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { AuthProvider } from './context/AuthContext';
+
 const App = () => {
   return (
-    <>
-    <Routing />
-    <ToastContainer/>
-    </>
+    <AuthProvider>
+      <Routing />
+      <ToastContainer/>
+    </AuthProvider>
   )
 }
 

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
-import axios from 'axios';
+import { getDefaultRouteForUser, useAuth } from '../context/authContextValue';
 
 const Register = () => {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -32,11 +33,8 @@ const Register = () => {
     }
 
     try {
-      const response = await axios.post('http://localhost:5000/api/register', formData);
-      const userData = response.data;
-      
-      localStorage.setItem('currentUser', JSON.stringify(userData));
-      navigate(formData.role === 'startup' ? '/startup-form' : '/investor-form');
+      const response = await register(formData);
+      navigate(getDefaultRouteForUser(response.user));
     } catch (err) {
       if (err.response) {
         if (err.response.status === 400 && err.response.data?.message?.toLowerCase().includes('already')) {
@@ -62,7 +60,7 @@ const Register = () => {
         </div>
       )}
 
-      <form onSubmit={onSubmitHandler} className='flex flex-col gap-4'>
+      <form id='signup-form' onSubmit={onSubmitHandler} className='flex flex-col gap-4'>
         <input
           name='fullName'
           type='text'
@@ -143,7 +141,8 @@ const Register = () => {
       <div className='flex items-center gap-2 text-sm text-gray-400 mt-2'>
         <input 
           type='checkbox' 
-          id='terms' 
+          id='terms'
+          form='signup-form'
           required 
           className='w-4 h-4'
         />

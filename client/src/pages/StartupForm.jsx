@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import api from '../api/axios';
+import { useAuth } from '../context/authContextValue';
 
 const StartupForm = () => {
   const navigate = useNavigate();
+  const { user, updateLocalUser } = useAuth();
   const [formData, setFormData] = useState({
     // Basic Information
     startupName: '',
@@ -50,17 +52,17 @@ const StartupForm = () => {
     expansionPlan: ''
   });
 
-  // Prefill founderNames and email from localStorage's currentUser
+  // Prefill founderNames and email from currentUser
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('currentUser'));
-    if (user) {
+    const storedUser = user || JSON.parse(localStorage.getItem('currentUser'));
+    if (storedUser) {
       setFormData(prev => ({
         ...prev,
-        founderNames: user.fullName || '',
-        email: user.email || '',
+        founderNames: storedUser.fullName || '',
+        email: storedUser.email || '',
       }));
     }
-  }, []);
+  }, [user]);
 
   const industries = ['Fintech', 'HealthTech', 'AI/ML', 'Web3', 'EdTech', 'E-commerce', 'SaaS', 'IoT', 'CleanTech', 'Other'];
   const businessModels = ['B2B', 'B2C', 'B2G', 'Marketplace', 'SaaS', 'Other'];
@@ -113,8 +115,8 @@ const StartupForm = () => {
 const handleSubmit = async (e) => {
   e.preventDefault();
 
-  const user = JSON.parse(localStorage.getItem('currentUser'));
-  if (!user) return toast.error('User not logged in');
+  const activeUser = user || JSON.parse(localStorage.getItem('currentUser'));
+  if (!activeUser) return toast.error('User not logged in');
 
   // Create FormData to handle file upload
   const formDataToSend = new FormData();
@@ -134,19 +136,19 @@ const handleSubmit = async (e) => {
   });
 
   // Add userId
-  formDataToSend.append('userId', user._id);
+  formDataToSend.append('userId', activeUser._id);
 
   try {
-    await axios.post('http://localhost:5000/api/forms/startup-form', formDataToSend, {
+    const response = await api.post('/forms/startup-form', formDataToSend, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    localStorage.setItem('currentUser', JSON.stringify({ ...user, hasFilledForm: true }));
+    updateLocalUser(response.data?.user || { hasFilledForm: true });
     toast.success('Form submitted successfully!');
     setTimeout(() => navigate('/startup-dashboard'), 1500);
   } catch (err) {
-    toast.error('Submission failed');
+    toast.error(err.response?.data?.message || 'Submission failed');
     console.error(err);
   }
 };

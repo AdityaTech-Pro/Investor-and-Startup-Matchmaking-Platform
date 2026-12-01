@@ -1,37 +1,44 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import assets from '../assets/assets';
+import { useAuth } from '../context/authContextValue';
 
 const Navbar = ({ userType = 'startup' }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
+
+  const effectiveRole = user?.role || userType;
 
   const handleDropdownToggle = () => setShowDropdown((prev) => !prev);
   
-  const handleLogout = () => {
-    localStorage.removeItem('currentUser');
+  const handleLogout = async () => {
+    setShowDropdown(false);
+    await logout();
     navigate('/login');
   };
 
   const getProfileSettingsPath = () => {
-    return userType === 'investor' ? '/investor-profile-settings' : '/startup-profile-settings';
+    if (effectiveRole === 'admin') return '/admin';
+    return effectiveRole === 'investor' ? '/investor-profile-settings' : '/startup-profile-settings';
   };
 
   const getDashboardPath = () => {
-    return userType === 'investor' ? '/investor-dashboard' : '/startup-dashboard';
+    if (effectiveRole === 'admin') return '/admin';
+    return effectiveRole === 'investor' ? '/investor-dashboard' : '/startup-dashboard';
   };
 
   const getSearchPath = () => {
-    return userType === 'investor' ? '/startupssearch' : '/investor-search';
+    return effectiveRole === 'investor' ? '/startupssearch' : '/investor-search';
   };
 
   const getSearchLabel = () => {
-    return userType === 'investor' ? 'Explore Startups' : 'Explore Investors';
+    return effectiveRole === 'investor' ? 'Explore Startups' : 'Explore Investors';
   };
 
   const getProfileLabel = () => {
-    return userType === 'investor' ? 'Investor Profile' : 'Startup Profile';
+    if (effectiveRole === 'admin') return 'Admin Console';
+    return effectiveRole === 'investor' ? 'Investor Profile' : 'Startup Profile';
   };
 
   const isActive = (path) => {
@@ -52,10 +59,14 @@ const Navbar = ({ userType = 'startup' }) => {
       </div>
       <nav className="flex items-center gap-6 text-sm font-medium relative">
         <button onClick={() => navigate(getDashboardPath())} className={getButtonClass(getDashboardPath())}>Home</button>
-        <button onClick={() => navigate(getSearchPath())} className={getButtonClass(getSearchPath())}>{getSearchLabel()}</button>
-        <button onClick={() => navigate('/chat')} className={getButtonClass('/chat')} title="Chat">
-          Chat
-        </button>
+        {effectiveRole !== 'admin' && (
+          <>
+            <button onClick={() => navigate(getSearchPath())} className={getButtonClass(getSearchPath())}>{getSearchLabel()}</button>
+            <button onClick={() => navigate('/chat')} className={getButtonClass('/chat')} title="Chat">
+              Chat
+            </button>
+          </>
+        )}
         {/* Robot Icon Dropdown */}
         <div className="relative ml-4">
           <button
@@ -83,4 +94,4 @@ const Navbar = ({ userType = 'startup' }) => {
   );
 };
 
-export default Navbar; 
+export default Navbar;

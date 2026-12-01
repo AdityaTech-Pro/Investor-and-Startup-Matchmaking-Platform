@@ -17,6 +17,7 @@ import InvestorSearch from './pages/InvestorSearch'
 import InvestorDetails from './pages/InvestorDetails'
 import ProtectedRoute from './components/ProtectedRoute';
 import StartupProfileSettings from './pages/StartupProfileSettings'
+import AdminDashboard from './pages/AdminDashboard'
 
 const Routing = () => {
   return (
@@ -25,16 +26,17 @@ const Routing = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       {/* Protected routes with role-based access */}
-      <Route path="/startup-form" element={<ProtectedRoute><StartupForm /></ProtectedRoute>} />
-      <Route path="/investor-form" element={<ProtectedRoute><InvestorForm /></ProtectedRoute>} />
+      <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/startup-form" element={<ProtectedRoute allowedRoles={['startup']}><StartupForm /></ProtectedRoute>} />
+      <Route path="/investor-form" element={<ProtectedRoute allowedRoles={['investor']}><InvestorForm /></ProtectedRoute>} />
       <Route path="/startup-dashboard" element={<ProtectedRoute allowedRoles={['startup']}><StartupDashboard /></ProtectedRoute>} />
       <Route path="/investor-dashboard" element={<ProtectedRoute allowedRoles={['investor']}><InvestorDashboard /></ProtectedRoute>} />
-      <Route path="/investor-profile-settings" element={<ProtectedRoute><InvestorProfileSettings /></ProtectedRoute>} />
-      <Route path="/startup-profile-settings" element={<ProtectedRoute><StartupProfileSettings /></ProtectedRoute>} />
-      <Route path="/matches" element={<ProtectedRoute><Matches /></ProtectedRoute>} />
-      <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+      <Route path="/investor-profile-settings" element={<ProtectedRoute allowedRoles={['investor']}><InvestorProfileSettings /></ProtectedRoute>} />
+      <Route path="/startup-profile-settings" element={<ProtectedRoute allowedRoles={['startup']}><StartupProfileSettings /></ProtectedRoute>} />
+      <Route path="/matches" element={<ProtectedRoute allowedRoles={['startup', 'investor', 'admin']}><Matches /></ProtectedRoute>} />
+      <Route path="/chat" element={<ProtectedRoute allowedRoles={['startup', 'investor', 'admin']}><ChatPage /></ProtectedRoute>} />
       <Route path="/startupssearch" element={<ProtectedRoute allowedRoles={['investor']}><StartupsSearch /></ProtectedRoute>} />
-      <Route path="/startupsdetails/:id" element={<ProtectedRoute><StartupsDetails /></ProtectedRoute>} />
+      <Route path="/startupsdetails/:id" element={<ProtectedRoute allowedRoles={['startup', 'investor', 'admin']}><StartupsDetails /></ProtectedRoute>} />
       <Route path="/investor-search" element={<ProtectedRoute allowedRoles={['startup']}><InvestorSearch /></ProtectedRoute>} />
       <Route path="/investordetails/:id" element={<ProtectedRoute allowedRoles={['startup']}><InvestorDetails /></ProtectedRoute>} />
     </Routes>

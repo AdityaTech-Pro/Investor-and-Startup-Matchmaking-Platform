@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import assets from '../assets/assets';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import api from '../api/axios';
+import { useAuth } from '../context/authContextValue';
 const InvestorForm = () => {
   const navigate = useNavigate();
+  const { user, updateLocalUser } = useAuth();
   const [formData, setFormData] = useState({
     // Basic Information
     fullName: '',
@@ -42,17 +44,17 @@ const InvestorForm = () => {
     comments: ''
   });
 
-  // Prefill fullName and email from localStorage's currentUser
+  // Prefill fullName and email from currentUser
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('currentUser'));
-    if (user) {
+    const storedUser = user || JSON.parse(localStorage.getItem('currentUser'));
+    if (storedUser) {
       setFormData(prev => ({
         ...prev,
-        fullName: user.fullName || '',
-        email: user.email || '',
+        fullName: storedUser.fullName || '',
+        email: storedUser.email || '',
       }));
     }
-  }, []);
+  }, [user]);
 
   const investorTypes = [
     'Angel', 'VC', 'PE', 'Family Office', 'Corporate', 'Syndicate', 'HNI', 'Other'
@@ -95,24 +97,24 @@ const InvestorForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const user = JSON.parse(localStorage.getItem('currentUser'));
-    if (!user) return toast.error('User not logged in');
+    const activeUser = user || JSON.parse(localStorage.getItem('currentUser'));
+    if (!activeUser) return toast.error('User not logged in');
 
     try {
-      await axios.post('http://localhost:5000/api/forms/investor-form', {
+      const response = await api.post('/forms/investor-form', {
         ...formData,
-        userId: user._id
+        userId: activeUser._id
       });
 
-      // update localStorage
-      localStorage.setItem('currentUser', JSON.stringify({ ...user, hasFilledForm: true }));
+      // update AuthContext and localStorage
+      updateLocalUser(response.data?.user || { hasFilledForm: true });
       toast.success('Form submitted successfully!');
       setTimeout(() => {
         navigate('/investor-dashboard');
       }, 1500);
     } catch (err) {
       console.error(err);
-      toast.error('Submission failed. Please try again.');
+      toast.error(err.response?.data?.message || 'Submission failed. Please try again.');
     }
   };
 
