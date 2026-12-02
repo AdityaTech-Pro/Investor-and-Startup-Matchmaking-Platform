@@ -20,7 +20,9 @@ const LandingPage = () => {
         {/* Navbar */}
         <header className="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold">Chatiao</span>
+
+            <span className="text-4xl font-bold">OceanSharks  <span className="text-purple-400 text-lg">  A Powerful ocean of Investors and Startups</span></span>
+
           </div>
           <nav className="flex items-center gap-6 text-sm font-medium">
             <button
