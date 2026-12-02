@@ -358,11 +358,11 @@ const LandingPage = () => {
                 <a href="" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
               <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
-                <img src="" alt="Deesha Jain" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
+                <img src="/deesha.jpg" alt="Deesha Jain" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
                 <h3 className="text-xl font-semibold">Deesha Jain</h3>
                 <p className="text-purple-300">Founder & Developer</p>
                 <p className="text-gray-300 text-sm mt-2">Frontend developer with a passion for scalable systems.</p>
-                <a href="mailto:rajdikshant07@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ </a>
+                <a href="mailto:deesha1309@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ deesha1309@gmail.com</a>
                 <a href="" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
               <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
