@@ -12,7 +12,11 @@ const AuthLayout = ({ children }) => {
       {/* Foreground Content */}
       <div className="relative z-10 min-h-screen flex items-center justify-center gap-8 sm:justify-evenly max-sm:flex-col px-4 py-10">
         {/* Left Side – Logo */}
-        <img src={assets.logo} alt="Logo" className="w-[min(30vw,250px)]" />
+        <img
+          src={assets.OceanSharksLogo}
+          alt="OceanSharks"
+          className="w-[min(30vw,250px)] rounded-2xl object-contain"
+        />
 
         {/* Right Side – Auth Form */}
         <div className="border-2 bg-white/10 backdrop-blur-2xl text-white border-gray-500 p-6 flex flex-col gap-6 rounded-lg shadow-lg w-full max-w-md">

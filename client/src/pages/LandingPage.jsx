@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import assets from '../assets/assets'
 import { ThreeAnimation } from '../components/ThreeAnimation'
+import AIMatchmaking from '../components/AIMatchmaking'
 
 
 const LandingPage = () => {
@@ -20,7 +21,11 @@ const LandingPage = () => {
         {/* Navbar */}
         <header className="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
           <div className="flex items-center gap-2">
-
+            <img
+              src={assets.OceanSharksLogo}
+              alt="OceanSharks"
+              className="h-15 w-15 shrink-0 rounded-lg object-cover ring-2 ring-white shadow-lg"
+            />
             <span className="text-4xl font-bold">OceanSharks  <span className="text-purple-400 text-lg">  A Powerful ocean of Investors and Startups</span></span>
 
           </div>
@@ -95,6 +100,8 @@ const LandingPage = () => {
             </div>
           </div>
         </section>
+
+        <AIMatchmaking />
 
         {/* AI-based Investor & Startup Previous Meet Section */}
         <section className="flex flex-col items-center justify-center py-12 px-4 max-w-4xl mx-auto">
