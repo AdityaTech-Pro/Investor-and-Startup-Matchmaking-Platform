@@ -350,12 +350,12 @@ const LandingPage = () => {
                 <a href="https://www.linkedin.com/in/apeksha-singh-ba108731b/" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
               <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
-                <img src="" alt="Khushboo" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
-                <h3 className="text-xl font-semibold">Khushboo</h3>
+                <img src="Khushboo.jpeg" alt="Khushboo" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
+                <h3 className="text-xl font-semibold">Khushboo Agrawal</h3>
                 <p className="text-purple-300">Founder & Developer</p>
                 <p className="text-gray-300 text-sm mt-2">Command, Creater, Conquer.</p>
-                <a href="mailto:ksvijay2005@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ </a>
-                <a href="" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
+                <a href="mailto:khushbooagrawal8077@gmail.com" className="text-purple-400 hover:underline mt-2 block">✉ khushbooagrawal8077@gmail.com</a>
+                <a href="https://www.linkedin.com/in/khushboo-agrawal-2476742a9/" className="text-purple-400 hover:underline mt-2 block">LinkedIn</a>
               </div>
               <div className="bg-white/10 p-6 rounded-lg border border-gray-500 w-full max-w-xs">
                 <img src="/deesha.jpg" alt="Deesha Jain" className="w-25 h-28 rounded-full mx-auto mb-4 border-2 border-purple-500" />
