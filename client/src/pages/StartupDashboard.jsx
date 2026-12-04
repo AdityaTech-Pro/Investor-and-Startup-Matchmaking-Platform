@@ -427,7 +427,7 @@ const StartupDashboard = () => {
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-4xl font-bold mb-2">Welcome back, {userName || 'Founder'}! 👋</h1>
-            <p className="text-gray-300">Here's what's happening with your startup today</p>
+            <p className="text-gray-300">Here's what's happening across your startup today</p>
           </div>
 
           {/* Main Dashboard Grid */}
@@ -486,7 +486,7 @@ const StartupDashboard = () => {
                 <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center text-white text-sm">🎯</div>
                 <h3 className="text-xl font-semibold">Matched Investors</h3>
               </div>
-              <p className="text-gray-300 mb-6">Based on your profile and industry focus</p>
+              <p className="text-gray-300 mb-6">Personalized matches based on your profile and industry focus</p>
               
               {loadingMatches ? (
                 <div className="space-y-4 mb-6">
@@ -585,7 +585,7 @@ const StartupDashboard = () => {
                     <span className="font-semibold text-white">Sarah Johnson - TechVentures</span>
                     <span className="text-sm text-gray-400">2 hours ago</span>
                   </div>
-                  <p className="text-gray-300">Interested in learning more about your traction metrics. Available for a call this week?</p>
+                  <p className="text-gray-300">Interested in exploring your traction metrics further. Would you be available for a call this week?</p>
                 </div>
                 <div className="bg-purple-600/20 rounded-lg p-4 border-l-4 border-purple-500">
                   <div className="flex justify-between items-center mb-2">
